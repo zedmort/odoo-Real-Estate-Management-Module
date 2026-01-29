@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ticket Kanban View -->
+    <record id="view_service_desk_ticket_kanban" model="ir.ui.view">
+        <field name="name">service.desk.ticket.kanban</field>
+        <field name="model">service.desk.ticket</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id" class="o_kanban_small_column" quick_create="false">
+                <field name="stage_id"/>
+                <field name="priority"/>
+                <field name="user_id"/>
+                <field name="sla_failed"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_color_{{kanban_getcolor(record.color.raw_value)}} oe_kanban_card oe_kanban_global_click">
+                            <div class="o_dropdown_kanban dropdown">
+                                <a class="dropdown-toggle o-no-caret btn" role="button" data-bs-toggle="dropdown" href="#" aria-label="Dropdown menu" title="Dropdown menu">
+                                    <span class="fa fa-ellipsis-v"/>
+                                </a>
+                                <div class="dropdown-menu" role="menu">
+                                    <a role="menuitem" type="edit" class="dropdown-item">Edit</a>
+                                    <a role="menuitem" type="delete" class="dropdown-item">Delete</a>
+                                </div>
+                            </div>
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="name"/>
+                                        </strong>
+                                        <br/>
+                                        <span class="o_kanban_record_subtitle">
+                                            <field name="title"/>
+                                        </span>
+                                    </div>
+                                    <div class="o_kanban_record_top_right">
+                                        <field name="priority" widget="priority"/>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_body">
+                                    <field name="partner_id"/>
+                                    <br/>
+                                    <field name="category_id"/>
+                                    <div class="text-muted" t-if="record.sla_failed.raw_value">
+                                        <i class="fa fa-exclamation-triangle text-danger"/> SLA Failed
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="user_id" widget="many2one_avatar_user"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Ticket Tree View -->
+    <record id="view_service_desk_ticket_tree" model="ir.ui.view">
+        <field name="name">service.desk.ticket.tree</field>
+        <field name="model">service.desk.ticket</field>
+        <field name="arch" type="xml">
+            <tree string="Tickets" decoration-danger="sla_failed" decoration-info="stage_id=='new'" 
+                  decoration-muted="stage_id in ['closed', 'cancelled']">
+                <field name="name" decoration-bf="1"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="category_id"/>
+                <field name="team_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="priority" widget="priority"/>
+                <field name="stage_id" widget="badge" 
+                       decoration-success="stage_id=='closed'"
+                       decoration-info="stage_id in ['new', 'in_progress']"
+                       decoration-warning="stage_id=='pending'"
+                       decoration-muted="stage_id=='cancelled'"/>
+                <field name="sla_deadline"/>
+                <field name="sla_failed" invisible="1"/>
+                <field name="create_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Ticket Form View -->
+    <record id="view_service_desk_ticket_form" model="ir.ui.view">
+        <field name="name">service.desk.ticket.form</field>
+        <field name="model">service.desk.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Ticket">
+                <header>
+                    <button name="action_assign_to_me" string="Assign to Me" type="object" 
+                            class="btn-primary" invisible="user_id"/>
+                    <button name="action_mark_in_progress" string="Start Working" type="object" 
+                            class="btn-primary" invisible="stage_id not in ['new', 'pending']"/>
+                    <button name="action_mark_pending" string="Mark as Pending" type="object" 
+                            invisible="stage_id not in ['in_progress']"/>
+                    <button name="action_resolve" string="Resolve" type="object" 
+                            class="btn-success" invisible="stage_id not in ['in_progress', 'pending']"/>
+                    <button name="action_close" string="Close" type="object" 
+                            class="btn-success" invisible="stage_id != 'resolved'"/>
+                    <button name="action_reopen" string="Reopen" type="object" 
+                            invisible="stage_id not in ['resolved', 'closed']"/>
+                    <button name="action_cancel" string="Cancel" type="object" 
+                            invisible="stage_id in ['closed', 'cancelled']"/>
+                    <field name="stage_id" widget="statusbar" 
+                           statusbar_visible="new,in_progress,resolved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-clock-o" name="action_view_time_logs" 
+                                type="object" invisible="1">
+                            <div class="o_stat_info">
+                                <field name="time_spent" widget="float_time"/>
+                                <span class="o_stat_text">Hours Spent</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="SLA Failed" bg_color="text-bg-danger" 
+                            invisible="not sla_failed"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <label for="title"/>
+                        <h2>
+                            <field name="title" placeholder="e.g. Cannot access email"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group name="customer_info" string="Customer Information">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="partner_email" widget="email"/>
+                            <field name="partner_phone" widget="phone"/>
+                            <field name="channel"/>
+                        </group>
+                        <group name="classification" string="Classification">
+                            <field name="category_id"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group name="assignment" string="Assignment">
+                            <field name="team_id" options="{'no_create': True}"/>
+                            <field name="user_id" options="{'no_create': True}" 
+                                   domain="[('share', '=', False)]"/>
+                            <field name="date_assigned" readonly="1"/>
+                        </group>
+                        <group name="sla" string="SLA & Tracking">
+                            <field name="sla_id"/>
+                            <field name="sla_deadline"/>
+                            <field name="sla_failed" readonly="1"/>
+                            <field name="time_to_assign" widget="float_time" readonly="1"/>
+                            <field name="time_to_resolve" widget="float_time" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Describe the issue in detail..."/>
+                        </page>
+                        <page string="Solution" name="solution">
+                            <group>
+                                <field name="solution" placeholder="Provide the solution or resolution..."/>
+                                <field name="resolution_notes"/>
+                            </group>
+                        </page>
+                        <page string="Customer Feedback" name="feedback">
+                            <group>
+                                <field name="rating" widget="radio"/>
+                                <field name="feedback" placeholder="Customer comments..."/>
+                            </group>
+                        </page>
+                        <page string="Timeline" name="timeline">
+                            <group>
+                                <group>
+                                    <field name="create_date" readonly="1"/>
+                                    <field name="date_assigned" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="date_resolved" readonly="1"/>
+                                    <field name="date_closed" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Ticket Search View -->
+    <record id="view_service_desk_ticket_search" model="ir.ui.view">
+        <field name="name">service.desk.ticket.search</field>
+        <field name="model">service.desk.ticket</field>
+        <field name="arch" type="xml">
+            <search string="Search Tickets">
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('title', 'ilike', self)]"/>
+                <field name="partner_id"/>
+                <field name="category_id"/>
+                <field name="team_id"/>
+                <field name="user_id"/>
+                <separator/>
+                <filter name="my_tickets" string="My Tickets" 
+                        domain="[('user_id', '=', uid)]"/>
+                <filter name="unassigned" string="Unassigned" 
+                        domain="[('user_id', '=', False)]"/>
+                <filter name="high_priority" string="High Priority" 
+                        domain="[('priority', 'in', ['2', '3'])]"/>
+                <filter name="sla_failed" string="SLA Failed" 
+                        domain="[('sla_failed', '=', True)]"/>
+                <separator/>
+                <filter name="new" string="New" 
+                        domain="[('stage_id', '=', 'new')]"/>
+                <filter name="in_progress" string="In Progress" 
+                        domain="[('stage_id', '=', 'in_progress')]"/>
+                <filter name="pending" string="Pending" 
+                        domain="[('stage_id', '=', 'pending')]"/>
+                <filter name="resolved" string="Resolved" 
+                        domain="[('stage_id', '=', 'resolved')]"/>
+                <filter name="closed" string="Closed" 
+                        domain="[('stage_id', '=', 'closed')]"/>
+                <separator/>
+                <filter name="created_today" string="Created Today" 
+                        domain="[('create_date', '&gt;=', datetime.datetime.now().replace(hour=0, minute=0, second=0))]"/>
+                <filter name="created_this_week" string="Created This Week" 
+                        domain="[('create_date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_team" string="Team" context="{'group_by': 'team_id'}"/>
+                    <filter name="group_user" string="Assigned To" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_priority" string="Priority" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_service_desk_ticket" model="ir.actions.act_window">
+        <field name="name">Tickets</field>
+        <field name="res_model">service.desk.ticket</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_my_tickets': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first support ticket
+            </p>
+            <p>
+                Start managing customer support requests efficiently with our ticketing system.
+            </p>
+        </field>
+    </record>
+</odoo>

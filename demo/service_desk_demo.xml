@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Demo Teams -->
+        <record id="team_it_support" model="service.desk.team">
+            <field name="name">IT Support</field>
+            <field name="sequence">10</field>
+            <field name="assignment_method">balanced</field>
+            <field name="email">it.support@example.com</field>
+            <field name="leader_id" ref="base.user_admin"/>
+            <field name="member_ids" eval="[(4, ref('base.user_admin'))]"/>
+        </record>
+
+        <record id="team_customer_service" model="service.desk.team">
+            <field name="name">Customer Service</field>
+            <field name="sequence">20</field>
+            <field name="assignment_method">balanced</field>
+            <field name="email">support@example.com</field>
+            <field name="leader_id" ref="base.user_admin"/>
+            <field name="member_ids" eval="[(4, ref('base.user_admin'))]"/>
+        </record>
+
+        <!-- Demo Tickets -->
+        <record id="demo_ticket_1" model="service.desk.ticket">
+            <field name="title">Cannot access email account</field>
+            <field name="description">&lt;p&gt;User reports unable to log into their email account. Error message: "Invalid credentials".&lt;/p&gt;</field>
+            <field name="partner_id" ref="base.res_partner_2"/>
+            <field name="category_id" ref="category_account_access"/>
+            <field name="team_id" ref="team_it_support"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="priority">2</field>
+            <field name="stage_id">in_progress</field>
+            <field name="channel">email</field>
+        </record>
+
+        <record id="demo_ticket_2" model="service.desk.ticket">
+            <field name="title">Printer not working on third floor</field>
+            <field name="description">&lt;p&gt;The printer in the main office on the third floor is showing "Paper Jam" error but there is no paper jam visible.&lt;/p&gt;</field>
+            <field name="partner_id" ref="base.res_partner_3"/>
+            <field name="category_id" ref="category_hardware_issue"/>
+            <field name="team_id" ref="team_it_support"/>
+            <field name="priority">1</field>
+            <field name="stage_id">new</field>
+            <field name="channel">phone</field>
+        </record>
+
+        <record id="demo_ticket_3" model="service.desk.ticket">
+            <field name="title">Request for new software installation</field>
+            <field name="description">&lt;p&gt;Employee needs Adobe Photoshop installed on their workstation for design work.&lt;/p&gt;</field>
+            <field name="partner_id" ref="base.res_partner_4"/>
+            <field name="category_id" ref="category_software_request"/>
+            <field name="team_id" ref="team_it_support"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="priority">1</field>
+            <field name="stage_id">pending</field>
+            <field name="channel">portal</field>
+        </record>
+
+        <record id="demo_ticket_4" model="service.desk.ticket">
+            <field name="title">VPN connection keeps dropping</field>
+            <field name="description">&lt;p&gt;Remote employee reports that VPN connection drops every 15-20 minutes, requiring reconnection.&lt;/p&gt;</field>
+            <field name="partner_id" ref="base.res_partner_1"/>
+            <field name="category_id" ref="category_technical_issue"/>
+            <field name="team_id" ref="team_it_support"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="priority">2</field>
+            <field name="stage_id">resolved</field>
+            <field name="channel">chat</field>
+            <field name="solution">&lt;p&gt;Updated VPN client to the latest version. Issue resolved. Tested connection for 2 hours without any drops.&lt;/p&gt;</field>
+            <field name="rating">5</field>
+            <field name="feedback">Quick resolution, very helpful!</field>
+        </record>
+
+        <record id="demo_ticket_5" model="service.desk.ticket">
+            <field name="title">Question about billing cycle</field>
+            <field name="description">&lt;p&gt;Customer wants clarification on when their next billing cycle begins and what services are included.&lt;/p&gt;</field>
+            <field name="partner_id" ref="base.res_partner_10"/>
+            <field name="category_id" ref="category_general_inquiry"/>
+            <field name="team_id" ref="team_customer_service"/>
+            <field name="priority">0</field>
+            <field name="stage_id">closed</field>
+            <field name="channel">email</field>
+            <field name="solution">&lt;p&gt;Explained billing cycle details and sent invoice breakdown. Customer satisfied with the explanation.&lt;/p&gt;</field>
+            <field name="rating">4</field>
+        </record>
+    </data>
+</odoo>

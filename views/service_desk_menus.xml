@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Main Menu -->
+    <menuitem id="menu_service_desk_root"
+              name="Service Desk"
+              sequence="10"
+              web_icon="service_desk,static/description/icon.png"/>
+
+    <!-- Tickets Submenu -->
+    <menuitem id="menu_service_desk_tickets"
+              name="Tickets"
+              parent="menu_service_desk_root"
+              sequence="10"/>
+
+    <menuitem id="menu_service_desk_ticket_all"
+              name="All Tickets"
+              parent="menu_service_desk_tickets"
+              action="action_service_desk_ticket"
+              sequence="10"/>
+
+    <menuitem id="menu_service_desk_ticket_my"
+              name="My Tickets"
+              parent="menu_service_desk_tickets"
+              action="action_service_desk_ticket"
+              sequence="20"/>
+
+    <!-- Reporting Submenu -->
+    <menuitem id="menu_service_desk_reporting"
+              name="Reporting"
+              parent="menu_service_desk_root"
+              sequence="20"/>
+
+    <!-- Configuration Submenu -->
+    <menuitem id="menu_service_desk_config"
+              name="Configuration"
+              parent="menu_service_desk_root"
+              sequence="100"/>
+
+    <menuitem id="menu_service_desk_team"
+              name="Teams"
+              parent="menu_service_desk_config"
+              action="action_service_desk_team"
+              sequence="10"/>
+
+    <menuitem id="menu_service_desk_category"
+              name="Categories"
+              parent="menu_service_desk_config"
+              action="action_service_desk_category"
+              sequence="20"/>
+
+    <menuitem id="menu_service_desk_sla"
+              name="SLA Policies"
+              parent="menu_service_desk_config"
+              action="action_service_desk_sla"
+              sequence="30"/>
+</odoo>

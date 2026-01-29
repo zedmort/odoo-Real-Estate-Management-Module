@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Report Action -->
+    <record id="action_report_service_desk_ticket" model="ir.actions.report">
+        <field name="name">Ticket Report</field>
+        <field name="model">service.desk.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">service_desk.report_ticket_document</field>
+        <field name="report_file">service_desk.report_ticket_document</field>
+        <field name="binding_model_id" ref="model_service_desk_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report Template -->
+    <template id="report_ticket_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="ticket">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-8">
+                                <h2>
+                                    <span t-field="ticket.name"/>: <span t-field="ticket.title"/>
+                                </h2>
+                            </div>
+                            <div class="col-4 text-end">
+                                <span class="badge" t-att-class="'badge-primary' if ticket.stage_id == 'new' else 'badge-success' if ticket.stage_id == 'closed' else 'badge-warning'">
+                                    <t t-esc="dict(ticket._fields['stage_id'].selection).get(ticket.stage_id)"/>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Customer Information</strong>
+                                <div class="mt-2">
+                                    <div><strong>Name:</strong> <span t-field="ticket.partner_id"/></div>
+                                    <div t-if="ticket.partner_email">
+                                        <strong>Email:</strong> <span t-field="ticket.partner_email"/>
+                                    </div>
+                                    <div t-if="ticket.partner_phone">
+                                        <strong>Phone:</strong> <span t-field="ticket.partner_phone"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Ticket Details</strong>
+                                <div class="mt-2">
+                                    <div><strong>Category:</strong> <span t-field="ticket.category_id"/></div>
+                                    <div><strong>Priority:</strong> 
+                                        <t t-if="ticket.priority == '3'">🔴 Urgent</t>
+                                        <t t-elif="ticket.priority == '2'">🟠 High</t>
+                                        <t t-elif="ticket.priority == '1'">🟡 Normal</t>
+                                        <t t-else="">🟢 Low</t>
+                                    </div>
+                                    <div><strong>Team:</strong> <span t-field="ticket.team_id"/></div>
+                                    <div t-if="ticket.user_id">
+                                        <strong>Assigned To:</strong> <span t-field="ticket.user_id"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <strong>Timeline</strong>
+                                <div class="mt-2">
+                                    <div><strong>Created:</strong> <span t-field="ticket.create_date" t-options="{'widget': 'datetime'}"/></div>
+                                    <div t-if="ticket.date_assigned">
+                                        <strong>Assigned:</strong> <span t-field="ticket.date_assigned" t-options="{'widget': 'datetime'}"/>
+                                    </div>
+                                    <div t-if="ticket.date_resolved">
+                                        <strong>Resolved:</strong> <span t-field="ticket.date_resolved" t-options="{'widget': 'datetime'}"/>
+                                    </div>
+                                    <div t-if="ticket.date_closed">
+                                        <strong>Closed:</strong> <span t-field="ticket.date_closed" t-options="{'widget': 'datetime'}"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" t-if="ticket.sla_id">
+                            <div class="col-12">
+                                <strong>SLA Information</strong>
+                                <div class="mt-2">
+                                    <div><strong>Policy:</strong> <span t-field="ticket.sla_id"/></div>
+                                    <div><strong>Deadline:</strong> <span t-field="ticket.sla_deadline" t-options="{'widget': 'datetime'}"/></div>
+                                    <div t-if="ticket.sla_failed" class="text-danger">
+                                        ⚠️ <strong>SLA Failed</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <strong>Description</strong>
+                                <div class="mt-2" style="border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+                                    <span t-field="ticket.description"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" t-if="ticket.solution">
+                            <div class="col-12">
+                                <strong>Solution</strong>
+                                <div class="mt-2" style="border: 1px solid #ddd; padding: 10px; border-radius: 5px; background-color: #f0f9ff;">
+                                    <span t-field="ticket.solution"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" t-if="ticket.resolution_notes">
+                            <div class="col-12">
+                                <strong>Resolution Notes</strong>
+                                <div class="mt-2">
+                                    <span t-field="ticket.resolution_notes"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" t-if="ticket.rating">
+                            <div class="col-12">
+                                <strong>Customer Feedback</strong>
+                                <div class="mt-2">
+                                    <div><strong>Rating:</strong> <span t-field="ticket.rating"/></div>
+                                    <div t-if="ticket.feedback">
+                                        <strong>Comments:</strong> <span t-field="ticket.feedback"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" t-if="ticket.time_spent or ticket.time_to_resolve">
+                            <div class="col-12">
+                                <strong>Time Metrics</strong>
+                                <div class="mt-2">
+                                    <div t-if="ticket.time_to_assign">
+                                        <strong>Time to Assign:</strong> <span t-esc="'%.2f' % ticket.time_to_assign"/> hours
+                                    </div>
+                                    <div t-if="ticket.time_to_resolve">
+                                        <strong>Time to Resolve:</strong> <span t-esc="'%.2f' % ticket.time_to_resolve"/> hours
+                                    </div>
+                                    <div t-if="ticket.time_spent">
+                                        <strong>Time Spent:</strong> <span t-esc="'%.2f' % ticket.time_spent"/> hours
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
