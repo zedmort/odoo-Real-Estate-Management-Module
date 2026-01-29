@@ -154,7 +154,7 @@
                                    domain="[('share', '=', False)]"/>
                             <field name="date_assigned" readonly="1"/>
                         </group>
-                        <group name="sla" string="SLA & Tracking">
+                        <group name="sla" string="SLA &amp; Tracking">
                             <field name="sla_id"/>
                             <field name="sla_deadline"/>
                             <field name="sla_failed" readonly="1"/>

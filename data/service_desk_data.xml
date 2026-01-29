@@ -19,7 +19,7 @@
         </record>
 
         <record id="category_account_access" model="service.desk.category">
-            <field name="name">Account & Access</field>
+            <field name="name">Account &amp; Access</field>
             <field name="sequence">20</field>
             <field name="color">2</field>
         </record>
