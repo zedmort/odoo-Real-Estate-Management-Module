@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Report Action -->
+    <record id="action_report_estate_property" model="ir.actions.report">
+        <field name="name">Property Report</field>
+        <field name="model">estate.property</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">estate.report_estate_property</field>
+        <field name="report_file">estate.report_estate_property</field>
+        <field name="binding_model_id" ref="model_estate_property"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report Template -->
+    <template id="report_estate_property">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="property">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        
+                        <h2>
+                            <span t-field="property.name"/>
+                        </h2>
+                        
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Property Type:</strong>
+                                <span t-field="property.property_type_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Postcode:</strong>
+                                <span t-field="property.postcode"/>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <strong>Available From:</strong>
+                                <span t-field="property.date_availability"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Status:</strong>
+                                <span t-field="property.state"/>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">Description</h4>
+                        <p t-field="property.description"/>
+
+                        <h4 class="mt-4">Property Details</h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Living Area</strong></td>
+                                    <td><span t-field="property.living_area"/> sqm</td>
+                                    <td><strong>Bedrooms</strong></td>
+                                    <td><span t-field="property.bedrooms"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Facades</strong></td>
+                                    <td><span t-field="property.facades"/></td>
+                                    <td><strong>Garage</strong></td>
+                                    <td><span t-if="property.garage">Yes</span><span t-else="">No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Garden</strong></td>
+                                    <td><span t-if="property.garden">Yes</span><span t-else="">No</span></td>
+                                    <td><strong>Garden Area</strong></td>
+                                    <td><span t-field="property.garden_area"/> sqm</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Area</strong></td>
+                                    <td><span t-field="property.total_area"/> sqm</td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Price Information</h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Expected Price</strong></td>
+                                    <td><span t-field="property.expected_price" t-options="{'widget': 'monetary', 'display_currency': property.company_id.currency_id}"/></td>
+                                </tr>
+                                <tr t-if="property.best_price > 0">
+                                    <td><strong>Best Offer</strong></td>
+                                    <td><span t-field="property.best_price" t-options="{'widget': 'monetary', 'display_currency': property.company_id.currency_id}"/></td>
+                                </tr>
+                                <tr t-if="property.selling_price > 0">
+                                    <td><strong>Selling Price</strong></td>
+                                    <td><span t-field="property.selling_price" t-options="{'widget': 'monetary', 'display_currency': property.company_id.currency_id}"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div t-if="property.offer_ids" class="mt-4">
+                            <h4>Offers</h4>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Partner</th>
+                                        <th>Price</th>
+                                        <th>Validity</th>
+                                        <th>Deadline</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="property.offer_ids" t-as="offer">
+                                        <td><span t-field="offer.partner_id.name"/></td>
+                                        <td><span t-field="offer.price" t-options="{'widget': 'monetary', 'display_currency': property.company_id.currency_id}"/></td>
+                                        <td><span t-field="offer.validity"/> days</td>
+                                        <td><span t-field="offer.date_deadline"/></td>
+                                        <td><span t-field="offer.status"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Salesperson:</strong>
+                                <span t-field="property.salesperson_id.name"/>
+                            </div>
+                            <div class="col-6" t-if="property.buyer_id">
+                                <strong>Buyer:</strong>
+                                <span t-field="property.buyer_id.name"/>
+                            </div>
+                        </div>
+
+                        <div class="oe_structure"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
